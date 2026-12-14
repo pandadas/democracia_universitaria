@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Necesario para que OpenStreetMap acepte las peticiones de teselas (ver README) -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Cartografía Colectiva: Plan de Convivencia, Seguridad Humana y DDHH en la sede Bogotá</title>
+
+  <link rel="stylesheet" href="leaflet/leaflet.css">   <!-- estilos de la librería de mapas -->
+  <link rel="stylesheet" href="css/estilos.css">       <!-- estilos propios del visor -->
+</head>
+
+<body>
+
+  <!-- ============================================================
+       1. CABECERA: título en dos niveles + botón de la guía
+       ============================================================ -->
+  <header id="hdr">
+    <div class="titulos">
+      <h1>Cartografía Colectiva</h1>
+      <p>Plan de Convivencia, Seguridad Humana y DDHH en la sede Bogotá</p>
+    </div>
+    <button onclick="openGuia()">📖 Introducción y guía de navegación</button>
+  </header>
+
+  <!-- ============================================================
+       2. VENTANA DE LA GUÍA (oculta hasta pulsar el botón)
+       ============================================================ -->
+  <div id="guia" onclick="if (event.target === this) closeGuia();">
+    <div class="box">
+      <h2>Introducción</h2>
+      <ul>
+        <h3>Sobre la cartografía colectiva:</h3> El presente geovisor presenta los resultados de un proceso asociado al proyecto 400000046892-BPUN 
+        724-20-38 HACIA LA CONSOLIDACIÓN DE UNA PRÁXIS DEMOCRÁTICA EN LA COMUNIDAD UNIVERSITARIA DE LA SEDE BOGOTÁ el cúal durante 2025 y 2026 
+        realizó una serie de cartografías participativas con más de 200 estudiantes en distintas zonas de desarrollo del Campus de la Sede Bogotá. <br>
+        Allí se indagó sobre diferentes categorías positivas y otras que podrían considerarse como conflictivas dentro de la vida cotidiana del campus. 
+        Para acceder a toda esta información se invita a revisar esta breve guía e indagar sobre los datos y el proyecto en a través de los siguientes elementos del Geovisor: <br> 
+        </ul>
+        <h2>Guía de navegación</h2>
+      <div id="guiaLink"></div>   <!-- aquí aparece el enlace a la guía completa si CONFIG.guiaUrl tiene valor -->
+        <ul>
+        <li><b>Puntos:</b> cada punto es un registro de la cartografía colectiva con el siguiente código de color: <br> 
+          <span style="color: #2e9e5b;">Verde = percepción positiva</span> <br> 
+          <span style="color: #2b6cb0;"> Azul = percepción conflictiva</span> <br> 
+          Haz clic en un punto para ver su convención, zona de desarrollo, macrozona y microzona.<br> </li>
+        <li><b>Macro y microonas:</b> polígonos definidos por el Plan para ver las interacciones en diferentes lugares y niveles tanto a nivel facultad, 
+          como interfacultad y definir planes de acción con respecto a las necesidades identificadas por los actores relevantes a nivel estudiantil, 
+          administrativo y académico<br></li>
+        <li><b>Capas base:</b> las manzanas de Bogotá para contexto espacial y la planimetría de la UNAL se muestran muy tenues como contexto.
+            Puedes apagarlas o cambiar su opacidad en el menú.<br> </li>
+        <li><b>☰ Menú:</b> elige el mapa base, filtra por macrozona o microzona y activa o apaga convenciones.
+            Los números junto a cada convención se ajustan a la zona elegida en esta zona como en el tablero lateral.<br> </li>
+        <li><b>📊 Tablero:</b> <br>  <i>Resumen</i> (recurrencia de la zona) <br>  <i>Ranking</i> (comparación entre zonas, con la
+            convención positiva y la conflictiva más recurrentes) <br>  <i>Matriz</i> (microzona × convención).<br> 
+            Puedes descargar la tabla en CSV.</li>
+        
+      </ul>
+      <button class="btn" onclick="closeGuia()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       3. MAPA (Leaflet lo dibuja dentro de este contenedor)
+       ============================================================ -->
+  <div id="map"></div>
+
+  <!-- Aviso amarillo cuando el mapa base no carga -->
+  <div id="tilewarn"></div>
+
+  <!-- ============================================================
+       4. TABLERO DE ESTADÍSTICAS (botón + panel; el contenido lo genera js/tablero.js)
+       ============================================================ -->
+  <button id="btnT" onclick="toggleDash()">📊 Tablero</button>
+  <div id="dash">
+    <div class="dh"><b id="dtitle"></b><button onclick="toggleDash()">✕</button></div>
+    <div class="tabs">
+      <button id="t_res"  onclick="setTab('res')">Resumen</button>
+      <button id="t_rank" onclick="setTab('rank')">Ranking</button>
+      <button id="t_mat"  onclick="setTab('mat')">Matriz</button>
+    </div>
+    <div id="dbody"></div>
+  </div>
+
+  <!-- ============================================================
+       5. MENÚ LATERAL DERECHO (plegable)
+       ============================================================ -->
+  <button id="btnP" onclick="togglePanel()">☰ Menú</button>
+  <div id="panel">
+    <h3>Exploración</h3>
+    <small>Sede Bogotá · <b id="cnt"></b> registros visibles</small>
+    <div class="leyenda">
+      <span class="dot dot-pos"></span> Positiva &nbsp;
+      <span class="dot dot-con"></span> Conflictiva
+    </div>
+
+    <!-- 5.1 Mapa base -->
+    <details open>
+      <summary>Mapa base</summary>
+      <select id="selB"></select>
+    </details>
+
+    <!-- 5.2 Capas base vectoriales (las rellena js/capas_base.js) -->
+    <details open>
+      <summary>Capas base</summary>
+      <div id="capasBase"></div>
+    </details>
+
+    <!-- 5.3 Zonas -->
+    <details open>
+      <summary>Zonas</summary>
+      <label class="row"><input type="checkbox" id="chkZ" checked> Mostrar microzonas (color = macrozona)</label>
+      <label class="row"><input type="checkbox" id="chkL" checked> Etiquetas de microzona</label>
+      <select id="selM"></select>
+      <select id="selMi"></select>
+      <div id="zinfo"></div>
+    </details>
+
+    <!-- 5.4 Convenciones, agrupadas por percepción (cada grupo se pliega) -->
+    <details open>
+      <summary>Convenciones</summary>
+      <small id="cscope" class="nota"></small>
+      <div class="btns">
+        <button onclick="setAll(1)">Todas</button>
+        <button onclick="setAll(0)">Ninguna</button>
+        <button onclick="setTipo(1)">Positivas</button>
+        <button onclick="setTipo(0)">Conflictivas</button>
+      </div>
+      <details open class="g">
+        <summary><span class="dot dot-pos"></span> Positivas <small id="nP"></small></summary>
+        <div id="listP"></div>
+      </details>
+      <details open class="g">
+        <summary><span class="dot dot-con"></span> Conflictivas <small id="nC"></small></summary>
+        <div id="listC"></div>
+      </details>
+    </details>
+  </div>
+
+  <!-- ============================================================
+       6. SCRIPTS — el orden importa (cada archivo usa lo definido antes)
+       ============================================================ -->
+  <script src="leaflet/leaflet.js"></script>   <!-- librería de mapas -->
+  <script src="js/config.js"></script>         <!-- ajustes editables -->
+  <script src="js/datos.js"></script>          <!-- [generado] registros, zonas, convenciones e íconos -->
+  <script src="js/datos_capas.js"></script>    <!-- [generado] manzanas y límites UNAL -->
+  <script src="js/utilidades.js"></script>     <!-- funciones auxiliares -->
+  <script src="js/guia.js"></script>           <!-- ventana de la guía -->
+  <script src="js/mapa.js"></script>           <!-- mapa, zonas, puntos, límites de zoom -->
+  <script src="js/capas_base.js"></script>     <!-- manzanas y límites UNAL -->
+  <script src="js/menu.js"></script>           <!-- filtros y menú -->
+  <script src="js/tablero.js"></script>        <!-- tablero de recurrencia -->
+  <script src="js/inicio.js"></script>         <!-- arranque -->
+</body>
+</html>

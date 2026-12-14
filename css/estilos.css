@@ -1,0 +1,439 @@
+/* ======================================================================
+   1. Tipografía, variables y contenedor del mapa
+   ==================================================================== */
+@font-face {
+  font-family: "Ancizar Sans";
+  src: local("Ancizar Sans"), url("../fonts/AncizarSans-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: "Ancizar Sans", "Ancizar", system-ui, sans-serif;
+}
+:root {
+  --h: 58px; /* alto de la cabecera */
+  --pos: #2e9e5b; /* verde: percepción positiva */
+  --con: #2b6cb0; /* azul: percepción conflictiva */
+}
+#map {
+  position: absolute;
+  top: var(--h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* ======================================================================
+   2. Cabecera: título y botón de guía
+   ==================================================================== */
+#hdr {
+  position: absolute; z-index: 1300; top: 0; left: 0; right: 0; height: var(--h);
+  box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 0 14px; background: #fff; box-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
+}
+#hdr .titulos { min-width: 0; }
+/* Jerarquía del título: nombre del proyecto (línea 1, grande y en negrita) + subtítulo (línea 2) */
+#hdr h1 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.15; color: #1f2937; }
+#hdr p  { margin: 2px 0 0; font-size: 12.5px; font-weight: 400; line-height: 1.2; color: #4b5563; }
+#hdr button {
+  padding: 6px 10px; border: 1px solid #bbb; border-radius: 8px; background: #f7f7f7;
+  cursor: pointer; font: 600 12.5px inherit; font-family: inherit; white-space: nowrap;
+}
+
+/* ======================================================================
+   3. Ventana de la guía de navegación
+   ==================================================================== */
+#guia {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #0006;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+#guia .box {
+  background: #fff;
+  border-radius: 12px;
+  max-width: 580px;
+  width: calc(100% - 24px);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 16px 18px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+#guia h3 {
+  margin: 0 0 8px;
+}
+#guia ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+#guia a.big {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 7px 12px;
+  background: #222;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.btn { padding: 6px 12px; border: 1px solid #bbb; border-radius: 8px; background: #f7f7f7; cursor: pointer; }
+
+/* ======================================================================
+   4. Menú lateral derecho (☰ Menú)
+   ==================================================================== */
+#btnP {
+  position: absolute;
+  z-index: 1001;
+  top: calc(var(--h) + 10px);
+  right: 10px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 8px #0004;
+  cursor: pointer;
+  font: 600 13px inherit;
+  font-family: inherit;
+}
+details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+details.g {
+  margin: 2px 0 2px 6px;
+}
+details.g small {
+  color: #666;
+  font-weight: 400;
+}
+#panel {
+  position: absolute;
+  z-index: 1000;
+  top: calc(var(--h) + 50px);
+  right: 10px;
+  width: 300px;
+  max-height: calc(100% - var(--h) - 60px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px #0004;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+#panel h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+#panel h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+}
+#panel small {
+  color: #666;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.row img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.row .n {
+  margin-left: auto;
+  color: #666;
+}
+.btns {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+.btns button {
+  flex: 1;
+  padding: 4px;
+  border: 1px solid #ccc;
+  background: #f7f7f7;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+select {
+  width: 100%;
+  padding: 4px;
+  font: inherit;
+  margin-top: 4px;
+}
+.dot-pos { background: var(--pos); }
+.dot-con { background: var(--con); }
+.leyenda { margin-top: 6px; }
+.nota { display: block; color: #666; margin: 0 0 4px; }
+#zinfo { margin-top: 6px; color: #444; }
+
+/* ======================================================================
+   5. Etiquetas de microzona sobre el mapa
+   ==================================================================== */
+.zl {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #222;
+  text-align: center;
+  line-height: 1.05;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 3px #fff;
+}
+
+/* ======================================================================
+   6. Capas base y aviso del mapa base
+   ==================================================================== */
+/* Cada capa base: casilla + nombre, control deslizante de opacidad y valor actual */
+.capa-fila { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 3px 0; }
+.capa-fila input[type="range"] { grid-column: 2; width: 100%; }
+.capa-fila small { grid-column: 2; color: #666; }
+#tilewarn {
+  display: none; position: absolute; z-index: 1200; left: 10px; bottom: 30px; max-width: 380px;
+  background: #fff3cd; border: 1px solid #e0c36a; border-radius: 8px; padding: 8px 10px;
+  font-size: 12.5px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ======================================================================
+   7. Tablero de estadísticas (📊 Tablero)
+   ==================================================================== */
+#btnT {
+  position: absolute;
+  z-index: 1000;
+  top: calc(var(--h) + 10px);
+  left: 56px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 8px #0004;
+  cursor: pointer;
+  font: 600 13px inherit;
+  font-family: inherit;
+}
+#dash {
+  position: absolute;
+  z-index: 1100;
+  left: 10px;
+  top: calc(var(--h) + 52px);
+  width: 660px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - var(--h) - 64px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 14px #0005;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  display: none;
+}
+#dash .dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#dash .dh b {
+  font-size: 14px;
+}
+#dash button {
+  font: inherit;
+  cursor: pointer;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0;
+}
+.tabs button,
+.seg button {
+  flex: 1;
+  padding: 5px;
+  border: 1px solid #ccc;
+  background: #f7f7f7;
+  border-radius: 6px;
+}
+.tabs button.on,
+.seg button.on {
+  background: #222;
+  color: #fff;
+  border-color: #222;
+}
+.seg {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.kpi {
+  background: #f4f6f8;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.kpi b {
+  display: block;
+  font-size: 17px;
+}
+.kpi span {
+  color: #555;
+  font-size: 11px;
+}
+.br {
+  display: grid;
+  grid-template-columns: 24px 150px 1fr 70px;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.br img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.bt {
+  background: #eee;
+  border-radius: 4px;
+  height: 12px;
+}
+.bt i {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+}
+table.t {
+  border-collapse: collapse;
+  width: 100%;
+}
+table.t th,
+table.t td {
+  padding: 4px 5px;
+  border-bottom: 1px solid #eee;
+  text-align: right;
+}
+table.t th:first-child,
+table.t td:first-child {
+  text-align: left;
+}
+table.t th {
+  cursor: pointer;
+  white-space: nowrap;
+  background: #fafafa;
+  position: sticky;
+  top: 0;
+}
+table.t tr.cl {
+  cursor: pointer;
+}
+table.t tr.cl:hover {
+  background: #f0f6ff;
+}
+.st {
+  display: flex;
+  height: 9px;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 70px;
+}
+.mw {
+  overflow: auto;
+  max-height: 420px;
+}
+.mat td,
+.mat th {
+  padding: 3px 4px;
+  text-align: center;
+  font-size: 11px;
+  border: 1px solid #fff;
+}
+.mat th img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.mat td:first-child,
+.mat th:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  text-align: left;
+  min-width: 150px;
+  z-index: 2;
+}
+.mat small {
+  color: #777;
+  display: block;
+}
+.mat th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 3;
+}
+.mat th:first-child {
+  z-index: 4;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.two > div {
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.two small {
+  display: block;
+  color: #555;
+}
+.two img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+/* ======================================================================
+   8. Pantallas pequeñas (celular)
+   ==================================================================== */
+@media (max-width: 600px) {
+  :root { --h: 66px; }
+  #hdr h1 { font-size: 16px; }
+  #hdr p { font-size: 11px; }
+  #hdr button { font-size: 11.5px; padding: 5px 7px; }
+  #panel { width: 230px; font-size: 12px; }
+  .two { grid-template-columns: 1fr; }
+  #dash { width: calc(100% - 20px); }
+  .br { grid-template-columns: 22px 110px 1fr 60px; }
+}
